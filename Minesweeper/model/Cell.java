@@ -27,7 +27,7 @@ public class Cell {
     public boolean isFlagged(){
         return isFlagged;
     }
-    public int neighborMines(){
+    public int getNeighborMines(){
         return neighborMines;
     }
 

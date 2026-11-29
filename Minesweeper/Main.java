@@ -2,23 +2,38 @@ package Minesweeper;
 
 import Minesweeper.model.Cell;
 import Minesweeper.model.GameBoard;
+import Minesweeper.logic.MineGenerator;
 
 public class Main {
     public static void main(String[] args) {
         GameBoard board = new GameBoard(9, 9, 10);
 
-        System.out.println("Rows: " + board.getRows());
-        System.out.println("Columns: " + board.getColumns());
-        System.out.println("Mines: " + board.getMineCount());
+        MineGenerator generator = new MineGenerator();
 
-        System.out.println("\nGame Board:");
+        // Generate mines
+        generator.generateMines(board);
 
-        board.displayBoard();
+        // Calculate neighboring numbers
+        generator.calculateNumbers(board);
 
-        System.out.println("\nChecking cell:");
+        // Display board for testing
+        System.out.println("Minesweeper Board:");
 
-        if (board.getCell(0, 0) != null) {
-            System.out.println("Cell exists!");
+        for (int i = 0; i < board.getRows(); i++) {
+
+            for (int j = 0; j < board.getColumns(); j++) {
+
+                Cell cell = board.getCell(i, j);
+
+                if (cell.isMine()) {
+                    System.out.print("[*] ");
+                } else {
+                    System.out.print("[" +
+                        cell.getNeighborMines() + "] ");
+                }
+            }
+
+            System.out.println();
         }
     }
     
