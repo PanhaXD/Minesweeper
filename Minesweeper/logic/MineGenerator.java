@@ -7,7 +7,7 @@ import Minesweeper.model.GameBoard;
 
 public class MineGenerator {
     //Generate random mines
-    public void generateMines(GameBoard board){
+    public void generateMines(GameBoard board, int safeRow, int safeColumn){
         Random random = new Random();
 
         int minePlaced = 0;
@@ -15,6 +15,11 @@ public class MineGenerator {
         while(minePlaced < board.getMineCount()){
             int row = random.nextInt(board.getRows());
             int column = random.nextInt(board.getColumns());
+
+            //Skip the first clicked cell
+            if(row == safeRow && column == safeColumn){
+                continue;
+            }
 
             Cell cell = board.getCell(row, column);
 
