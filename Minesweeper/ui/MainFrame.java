@@ -6,6 +6,7 @@ import Minesweeper.logic.GameManager;
 import Minesweeper.model.Difficulty;
 import Minesweeper.model.Cell;
 import Minesweeper.model.GameStatus;
+import Minesweeper.logic.GameTimer;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
@@ -19,6 +20,8 @@ public class MainFrame extends JFrame{
     private CellButton[][] buttons;
     private GameManager gameManager;
     private JComboBox<Difficulty> difficultyBox;
+    private GameTimer gameTimer;
+    private javax.swing.Timer displayTimer;
 
     //Constructor
     public MainFrame(){
@@ -30,6 +33,12 @@ public class MainFrame extends JFrame{
 
         gameManager = new GameManager();
         gameManager.startNewGame(Difficulty.EASY);
+
+        gameTimer = new GameTimer();
+
+        displayTimer = new javax.swing.Timer(1000, e ->{
+            timeLabel.setText("Time: " + gameTimer.getFormattedTime());
+        });
 
         initializeComponents();
 
@@ -47,6 +56,7 @@ public class MainFrame extends JFrame{
         topPanel.setBorder(
             BorderFactory.createEmptyBorder(15, 15, 15, 15)
         );
+        topPanel.setBackground(new Color(192, 192, 192));
 
         //Title
         titleLabel = new JLabel("MINESWEEPER");
@@ -108,14 +118,27 @@ public class MainFrame extends JFrame{
                 if(cell.isRevealed()){
                     button.setEnabled(false);
 
+                    button.setBackground(new Color(220, 220, 220));
+
+                    button.setBorder(
+                        BorderFactory.createBevelBorder(
+                            javax.swing.border.BevelBorder.LOWERED
+                        )
+                    );
+
                     if(cell.isMine()){
                         button.setText("*");
                         button.setBackground(Color.RED);
                     }
                     else if(cell.getNeighborMines() > 0){
-                        button.setText(
-                            String.valueOf(cell.getNeighborMines())
-                        );
+
+                        int number = cell.getNeighborMines();
+
+                        button.setText(String.valueOf(number));
+
+                        button.setForeground(getNumberColor(number));
+                        button.setEnabled(true);
+                        button.setFocusable(false);
                     }
                     else{
                         button.setText("");
@@ -124,10 +147,13 @@ public class MainFrame extends JFrame{
                 else if(cell.isFlagged()){
                     button.setText("F");
                     button.setForeground(Color.RED);
+                    button.setFont(new Font("Arial", Font.BOLD, 26));
+                    button.setEnabled(true);
                 }
                 else{
                     button.setText("");
                     button.setForeground(Color.BLACK);
+                    button.setEnabled(true);
                 }
             }
         }
@@ -136,12 +162,16 @@ public class MainFrame extends JFrame{
             JOptionPane.showMessageDialog(this, "Congratulations! You WIN!!");
         }
         else if(gameManager.getStatus() == GameStatus.LOST){
+            displayTimer.stop();
             JOptionPane.showMessageDialog(this, "You LOSE!!");
         }
     }
 
     //Reset method
     private void resetGame(){
+        gameTimer.reset();
+        displayTimer.stop();
+
         Difficulty selectDifficulty = (Difficulty) difficultyBox.getSelectedItem();
 
         gameManager.startNewGame(selectDifficulty);
@@ -175,8 +205,19 @@ public class MainFrame extends JFrame{
 
                 // Left-click: reveal
                 button.addActionListener(e -> {
+                    if(gameManager.getStatus() == GameStatus.READY){
+                        gameTimer.start();
+                        displayTimer.start();
+                    }
+
                     gameManager.handleReveal(buttonRow, buttonColumn);
+
                     updateBoard();
+
+                    if(gameManager.getStatus() == GameStatus.WON || gameManager.getStatus() == GameStatus.LOST){
+                        gameTimer.stop();
+                        displayTimer.stop();
+                    }
                 });
 
                 // Right-click: flag
@@ -198,6 +239,38 @@ public class MainFrame extends JFrame{
         boardPanel.revalidate();
         boardPanel.repaint();
 
+    }
+
+    private Color getNumberColor(int number) {
+
+        switch (number) {
+            case 1:
+                return Color.BLUE;
+
+            case 2:
+                return new Color(0, 128, 0);
+
+            case 3:
+                return Color.RED;
+
+            case 4:
+                return new Color(0, 0, 128);
+
+            case 5:
+                return new Color(128, 0, 0);
+
+            case 6:
+                return Color.CYAN;
+
+            case 7:
+                return Color.BLACK;
+
+            case 8:
+                return Color.GRAY;
+
+            default:
+                return Color.BLACK;
+        }
     }
 
 }

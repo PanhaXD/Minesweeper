@@ -42,8 +42,7 @@ public class GameManager {
 
         Cell cell = board.getCell(row, column);
 
-        if(cell == null || cell.isRevealed()){
-            cell.isFlagged();
+        if(cell == null || cell.isRevealed() || cell.isFlagged()){
             return;
         }
 

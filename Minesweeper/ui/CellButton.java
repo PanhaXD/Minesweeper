@@ -12,9 +12,12 @@ public class CellButton extends JButton{
         this.column = column;
 
         setPreferredSize(new Dimension(35, 35));
-        setFont(new Font("Arial", Font.BOLD, 16));
+        setFont(new Font("Arial", Font.BOLD, 17));
+        setBackground(new Color(192, 192, 192));
+        setBorder(BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
         setFocusPainted(false);
         setMargin(new Insets(0, 0, 0, 0));
+        setOpaque(true);
     }
 
     public int getRow() {
