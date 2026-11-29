@@ -1,4 +1,4 @@
-package Minesweeper.src.logic;
+package Minesweeper.logic;
 
 public class GameManager {
     

@@ -1,4 +1,4 @@
-package Minesweeper.src.ui;
+package Minesweeper.ui;
 
 public class MainFrame {
     

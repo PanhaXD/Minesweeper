@@ -1,4 +1,4 @@
-package Minesweeper.src.model;
+package Minesweeper.model;
 
 public class Cell {
     //Attributes
