@@ -1,4 +1,4 @@
-package Minesweeper.model;
+package Minesweeper.src.model;
 
 public class GameStatus {
     

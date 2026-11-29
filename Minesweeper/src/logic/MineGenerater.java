@@ -1,4 +1,4 @@
-package Minesweeper.logic;
+package Minesweeper.src.logic;
 
 public class MineGenerater {
     
