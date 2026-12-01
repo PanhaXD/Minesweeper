@@ -17,6 +17,7 @@ public class CellButton extends JButton{
         setBorder(BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
         setFocusPainted(false);
         setMargin(new Insets(0, 0, 0, 0));
+        setIconTextGap(0);
         setOpaque(true);
     }
 

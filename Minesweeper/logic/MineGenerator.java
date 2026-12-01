@@ -10,24 +10,23 @@ public class MineGenerator {
     public void generateMines(GameBoard board, int safeRow, int safeColumn){
         Random random = new Random();
 
-        int minePlaced = 0;
+        int minesPlaced = 0;
 
-        while(minePlaced < board.getMineCount()){
+        while(minesPlaced < board.getMineCount()){
             int row = random.nextInt(board.getRows());
             int column = random.nextInt(board.getColumns());
 
-            //Skip the first clicked cell
-            if(row == safeRow && column == safeColumn){
+            // Keep the first-click area safe
+            if (Math.abs(row - safeRow) <= 1 &&
+                Math.abs(column - safeColumn) <= 1) {
                 continue;
             }
 
             Cell cell = board.getCell(row, column);
 
-            //Check if this cell already contains a mine
-            if(!cell.isMine()){
+            if (!cell.isMine()) {
                 cell.setMine(true);
-
-                minePlaced++;
+                minesPlaced++;
             }
         }
     }

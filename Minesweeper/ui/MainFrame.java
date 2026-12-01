@@ -22,6 +22,9 @@ public class MainFrame extends JFrame{
     private JComboBox<Difficulty> difficultyBox;
     private GameTimer gameTimer;
     private javax.swing.Timer displayTimer;
+    private boolean resultShown = false;
+    private ImageIcon mineIcon;
+    private ImageIcon flagIcon;
 
     //Constructor
     public MainFrame(){
@@ -35,6 +38,11 @@ public class MainFrame extends JFrame{
         gameManager.startNewGame(Difficulty.EASY);
 
         gameTimer = new GameTimer();
+
+        mineIcon = new ImageIcon("Minesweeper/image/mine.png");
+        flagIcon = new ImageIcon("Minesweeper/image/flag.png");
+
+        resizeIcons(35, 35);
 
         displayTimer = new javax.swing.Timer(1000, e ->{
             timeLabel.setText("Time: " + gameTimer.getFormattedTime());
@@ -115,7 +123,24 @@ public class MainFrame extends JFrame{
                 Cell cell = gameManager.getBoard().getCell(row, column);
                 CellButton button = buttons[row][column];
 
-                if(cell.isRevealed()){
+                if (gameManager.getStatus() == GameStatus.LOST && cell.isMine()) {
+
+                    button.setText("");
+                    button.setIcon(mineIcon);
+                    button.setFont(new Font("Arial", Font.BOLD, 26));
+                    button.setForeground(Color.BLACK);
+                    button.setBackground(Color.RED);
+                    button.setEnabled(true);
+
+                    button.setBorder(
+                        BorderFactory.createBevelBorder(
+                            javax.swing.border.BevelBorder.LOWERED
+                        )
+                    );
+
+                }
+                
+                else if(cell.isRevealed()){
                     button.setEnabled(false);
 
                     button.setBackground(new Color(220, 220, 220));
@@ -127,7 +152,8 @@ public class MainFrame extends JFrame{
                     );
 
                     if(cell.isMine()){
-                        button.setText("*");
+                        button.setText("");
+                        button.setIcon(mineIcon);
                         button.setBackground(Color.RED);
                     }
                     else if(cell.getNeighborMines() > 0){
@@ -145,32 +171,29 @@ public class MainFrame extends JFrame{
                     }
                 }
                 else if(cell.isFlagged()){
-                    button.setText("F");
-                    button.setForeground(Color.RED);
-                    button.setFont(new Font("Arial", Font.BOLD, 26));
+                    button.setText("");
+                    button.setIcon(flagIcon);
                     button.setEnabled(true);
                 }
                 else{
                     button.setText("");
+                    button.setIcon(null);
                     button.setForeground(Color.BLACK);
                     button.setEnabled(true);
                 }
             }
         }
 
-        if(gameManager.getStatus() == GameStatus.WON){
-            JOptionPane.showMessageDialog(this, "Congratulations! You WIN!!");
-        }
-        else if(gameManager.getStatus() == GameStatus.LOST){
-            displayTimer.stop();
-            JOptionPane.showMessageDialog(this, "You LOSE!!");
-        }
+        showGameResult();
+
     }
 
     //Reset method
     private void resetGame(){
         gameTimer.reset();
         displayTimer.stop();
+
+        resultShown = false;
 
         Difficulty selectDifficulty = (Difficulty) difficultyBox.getSelectedItem();
 
@@ -239,6 +262,65 @@ public class MainFrame extends JFrame{
         boardPanel.revalidate();
         boardPanel.repaint();
 
+    }
+
+    private void showGameResult(){
+        if(resultShown){
+            return;
+        }
+
+        GameStatus status = gameManager.getStatus();
+
+        if(status!=GameStatus.WON && status!=GameStatus.LOST){
+            return;
+        }
+
+        resultShown = true;
+
+        gameTimer.stop();
+        displayTimer.stop();
+
+        String message;
+
+        if(status==GameStatus.WON){
+            message = "Congratulation! You cleared the minefield!";
+        }
+        else{
+            message = "Game Over! Better luck next time!";
+        }
+
+        String detial = message + "\nDifficulty: " + gameManager.getDifficulty() + "\nTime: " + gameTimer.getFormattedTime();
+
+        Object[] option = {"Play Again", "Close"};
+
+        int choice = JOptionPane.showOptionDialog(
+            this, 
+            detial, 
+            status==GameStatus.WON ? "YOU WIN!" : "GAME OVER!", 
+            JOptionPane.DEFAULT_OPTION, 
+            status==GameStatus.WON ? JOptionPane.INFORMATION_MESSAGE : JOptionPane.ERROR_MESSAGE, 
+            null, 
+            option, 
+            option[0]
+        );
+
+        if(choice==0){
+            resetGame();
+        }
+
+    }
+
+    private void resizeIcons(int width, int height) {
+        Image mineImage = mineIcon.getImage().getScaledInstance(
+            width, height, Image.SCALE_SMOOTH
+        );
+
+        Image flagImage = flagIcon.getImage().getScaledInstance(
+            width, height, Image.SCALE_SMOOTH
+        );
+
+        mineIcon = new ImageIcon(mineImage);
+        flagIcon = new ImageIcon(flagImage);
     }
 
     private Color getNumberColor(int number) {
